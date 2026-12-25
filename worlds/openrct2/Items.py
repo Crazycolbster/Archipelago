@@ -26,9 +26,8 @@ def set_openRCT2_items(options: Options.openRCT2Options, random: Random) -> tupl
                  options.forbid_tree_removal.value]
 
     if options.forbid_high_construction == Options.ForbidHighConstruction.on:
-        for item in openRCT2_items:
-            if item in item_info["requires_height"]:
-                openRCT2_items.remove(item)
+        # Build a new list: removing from a list while iterating over it skips the next item
+        openRCT2_items = [item for item in openRCT2_items if item not in item_info["requires_height"]]
 
     if options.include_atm:
         if "Cash Machine" not in openRCT2_items:

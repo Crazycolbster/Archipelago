@@ -416,13 +416,13 @@ class OpenRCT2World(World):
 
                 # Only add rules if there's an item to be unlocked in the first place
                 if (selected_item in item_info["requires_height"]) and (
-                        self.options.forbid_high_construction.value == "unlockable"):
+                        self.options.forbid_high_construction == Options.ForbidHighConstruction.unlockable):
                     add_rule(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
                                                         self.player).entrances[0],
                              lambda state, selected_prereq="Allow High Construction": state.has(selected_prereq,
                                                                                                 self.player))
 
-                if (selected_item in item_info["requires_landscaping"]) and self.options.forbid_landscape_changes.value == "unlockable":
+                if (selected_item in item_info["requires_landscaping"]) and self.options.forbid_landscape_changes == Options.ForbidLandscapeChanges.unlockable:
                     add_rule(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
                                                         self.player).entrances[0],
                              lambda state, selected_prereq="Allow Landscape Changes":
@@ -620,9 +620,9 @@ class OpenRCT2World(World):
             self.location_prices.append(unlock)
             # Handle unlocked rides
             if item in item_info["Rides"] or item in item_info["stalls"]:  # Don't put items in that require an impossible rule
-                if not (self.options.forbid_high_construction.value == "on" and item in item_info[
+                if not (self.options.forbid_high_construction == Options.ForbidHighConstruction.on and item in item_info[
                         "requires_height"]):
-                    if not (self.options.forbid_landscape_changes.value == "on" and item in item_info[
+                    if not (self.options.forbid_landscape_changes == Options.ForbidLandscapeChanges.on and item in item_info[
                             "requires_landscaping"]):
                         queued_prereqs.append(item)
             if prereq_counter == 0 or prereq_counter == 2 or prereq_counter % 8 == 6:
