@@ -9,7 +9,6 @@ import re
 from .OpenRCT2Socket import OpenRCT2Socket
 
 if __name__ == "__main__":
-    print("\n\n\n\n\n\n==================================\n")
     Utils.init_logging("TextClient", exception_logger="Client")
 # without terminal, we have to use gui mode
 gui_enabled = not sys.stdout or "--nogui" not in sys.argv
@@ -47,7 +46,7 @@ class OpenRCT2Context(CommonContext):
                 match = re.search(r'\[color=[^\]]+\](.*?)\[/color\]', args['data'][index]['text'])
                 if match:
                     args['data'][index]['text'] = match.group(1) 
-        print(args)
+        logger.debug(args)
         self.gamesock.sendobj(args)
 
     def run_gui(self): #Sets the title of the client

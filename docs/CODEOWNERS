@@ -9,9 +9,6 @@
 # Adventure
 /worlds/adventure/ @JusticePS
 
-# A Hat in Time
-/worlds/ahit/ @CookieCat45
-
 # A Link to the Past
 /worlds/alttp/ @Berserker66
 
@@ -146,6 +143,9 @@
 
 # Old School Runescape
 /worlds/osrs @digiholic
+
+# OpenRCT2
+/worlds/openrct2/ @Crazycolbster
 
 # Overcooked! 2
 /worlds/overcooked2/ @toasterparty

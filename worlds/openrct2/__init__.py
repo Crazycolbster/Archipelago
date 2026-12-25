@@ -123,7 +123,6 @@ class OpenRCT2World(World):
         self.location_prices = []  # This list is passed to OpenRCT2 to create the unlock shop
         self.rules = []
         self.unique_rides = []
-        # print(item_info)
 
     # Okay future Colby, listen up. Here's the plan. We're going to take the item_table and shuffle it in the next
     # section. We'll generate the unlock shop with the item locations and apply our logic to it. Prereqs can only be
@@ -181,8 +180,6 @@ class OpenRCT2World(World):
         
         logic_length = (len(self.item_table)) #Used to calculate the number of levels of the unlock shop
 
-        # print("Here's the value for options:")
-        # print(self.options.selected_awards.value)
         #Since awards won't be in the unlock shop, we remove them from the list of items that will go to the shop.
         if self.options.selected_awards == Options.Awards.all_awards: #all awards
             logic_length -= len(location_info["awards"])
@@ -299,7 +296,6 @@ class OpenRCT2World(World):
             num_rides = min(num_rides, total_rides)
             add_rule(region_entrance, lambda state, num_rides=num_rides: state.has_group("Rides", self.player, num_rides))
             count += 1
-        #print("Here's the total level of regions: " + str(current_level))
         final_region = self.multiworld.get_region("OpenRCT2_Level_" + str(current_level), self.player)
         final_region.connect(victory)
 
@@ -384,13 +380,8 @@ class OpenRCT2World(World):
                 self.multiworld.push_precollected(self.create_item("Progressive Speed"))
                 count += 1
 
-        # print("Here's the multiworld item pool:")
-        # print(len(self.multiworld.itempool))
-        # print(self.multiworld.itempool)
 
     def set_rules(self) -> None:
-        # print("Here's the precollected Items")
-        # print(self.multiworld.precollected_items[self.player])
 
         # Remove the items tied to awards from the unlock shop
         if self.options.selected_awards.value == Options.Awards.all_awards: # 0:all_awards
@@ -416,7 +407,6 @@ class OpenRCT2World(World):
             else: # Did you know you can do an else on a for loop to see if it finishes iterating?
                 raise Exception("Insufficient useful items for awards. Please inform Crazycolbster on the Discord and he'll" +
                 " complain about Past Colby")
-        # print(self.item_table)
 
         def set_openRCT2_rule(rule_type, selected_item, location_number):
             if rule_type == "ride":
@@ -426,13 +416,13 @@ class OpenRCT2World(World):
 
                 # Only add rules if there's an item to be unlocked in the first place
                 if (selected_item in item_info["requires_height"]) and (
-                        self.options.forbid_high_construction.value == "unlockable"):
+                        self.options.forbid_high_construction == Options.ForbidHighConstruction.unlockable):
                     add_rule(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
                                                         self.player).entrances[0],
                              lambda state, selected_prereq="Allow High Construction": state.has(selected_prereq,
                                                                                                 self.player))
 
-                if (selected_item in item_info["requires_landscaping"]) and self.options.forbid_landscape_changes.value == "unlockable":
+                if (selected_item in item_info["requires_landscaping"]) and self.options.forbid_landscape_changes == Options.ForbidLandscapeChanges.unlockable:
                     add_rule(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
                                                         self.player).entrances[0],
                              lambda state, selected_prereq="Allow Landscape Changes":
@@ -442,14 +432,6 @@ class OpenRCT2World(World):
                 add_rule(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
                                                     self.player).entrances[0],
                          lambda state, selected_prereq=selected_item: state.has_group(selected_prereq, self.player))
-                # print(self.multiworld.get_region(get_previous_region_from_OpenRCT2_location(number),
-                #                                  self.player).entrances)
-                # print("Added rule: \nHave: " + str(
-                #     category) + "\nLocation: " + get_previous_region_from_OpenRCT2_location(location_number))
-            # print("Here's the rule!")
-            # print("Rule Type: " + str(rule_type))
-            # print("Selected Item: " + str(selected_item))
-            # print("Location Number: " + str(location_number))
 
         # Setup before we assign values to each shop item
 
@@ -619,11 +601,9 @@ class OpenRCT2World(World):
                         if unlock["RidePrereq"][1] in item_info["low_throughput"]:
                             bias_factor = 3 # The higher the factor, the stronger the bais towards small numbers
                             total_customers = round(min_customers + (scale * (self.random.random() ** bias_factor)))
-                            # print("Customer Requirements for " + unlock["RidePrereq"][1] + ": " + str(total_customers))
                         elif unlock["RidePrereq"][1] in item_info["high_throughput"]:
                             bias_factor = .4 # The lower the factor, the stronger the bais towards large numbers
                             total_customers = round(min_customers + (scale * (self.random.random() ** bias_factor)))
-                            # print("Customer Requirements for " + unlock["RidePrereq"][1] + ": " + str(total_customers))
                             #No need to check outside low or high, since we made a random selection at the top
                         unlock["RidePrereq"][6] = total_customers
                     # Checks if guests prefer less/more intense rides and changes shop requirements accordingly
@@ -640,9 +620,9 @@ class OpenRCT2World(World):
             self.location_prices.append(unlock)
             # Handle unlocked rides
             if item in item_info["Rides"] or item in item_info["stalls"]:  # Don't put items in that require an impossible rule
-                if not (self.options.forbid_high_construction.value == "on" and item in item_info[
+                if not (self.options.forbid_high_construction == Options.ForbidHighConstruction.on and item in item_info[
                         "requires_height"]):
-                    if not (self.options.forbid_landscape_changes.value == "on" and item in item_info[
+                    if not (self.options.forbid_landscape_changes == Options.ForbidLandscapeChanges.on and item in item_info[
                             "requires_landscaping"]):
                         queued_prereqs.append(item)
             if prereq_counter == 0 or prereq_counter == 2 or prereq_counter % 8 == 6:
@@ -650,8 +630,6 @@ class OpenRCT2World(World):
                     possible_prereqs.append(prereq)
                 queued_prereqs.clear()
             prereq_counter += 1
-        # print("OpenRCT2 will make the shop will the following:")
-        # print(self.location_prices)
 
         # Okay, here's where we're going to take the last eligible rides in the logic table
         # and make them required for completion, if that's required.
@@ -661,7 +639,6 @@ class OpenRCT2World(World):
                           and item not in item_info["non_starters"]]
         eligible_rides = list(dict.fromkeys(eligible_rides))#Removes Duplicates
         self.random.shuffle(eligible_rides)
-        # print("We need this many unique rides: " + str(self.options.required_unique_rides.value))
         if self.options.required_unique_rides.value:
             if len(eligible_rides) < self.options.required_unique_rides.value:
                 logging.warning(
@@ -675,10 +652,6 @@ class OpenRCT2World(World):
                 self.unique_rides = eligible_rides[:len(eligible_rides)]
             else:
                 self.unique_rides = eligible_rides[:self.options.required_unique_rides.value]
-        # print("Here's the eligible rides:")
-        # print(eligible_rides)
-        # print("Here's what was chosen:")
-        # print(self.unique_rides)
         for ride in self.unique_rides:
             add_rule(self.multiworld.get_region("Victory", self.player).entrances[0],
                      lambda state, selected_prereq=ride: state.has(selected_prereq, self.player))
@@ -763,10 +736,8 @@ class OpenRCT2World(World):
 
         # Fixes Location Prices for OpenRCT2
         for index, location in enumerate(self.location_prices):
-            # print("Here's the category! Maybe.")
             if location["RidePrereq"]:
                 category = location["RidePrereq"][1]
-                # print(location["RidePrereq"][1])
             else:
                 category = None
             # If the item has a prereq that's a category instead of a specific ride, convert that to what
@@ -790,8 +761,6 @@ class OpenRCT2World(World):
                     location["RidePrereq"][1] = "Shop"
         # from Utils import visualize_regions
         # visualize_regions(self.multiworld.get_region("Menu", self.player), "my_world.puml")
-        # print("Here's the final unlock shop:")
-        # print(self.location_prices)
         slot_data = self.options.as_dict("difficulty", "scenario_length", "scenario", "death_link", "trap_link", "randomization_range",
         "stat_rerolls", "randomize_park_values", "ignore_ride_stat_changes", "visibility", "preferred_intensity", 
         "all_rides_and_scenery_base", "all_rides_and_scenery_expansion", "fireworks", "selected_awards", "exclude_safest_park",
@@ -800,13 +769,7 @@ class OpenRCT2World(World):
         slot_data["rules"] = self.rules
         slot_data["seed"] = seed
         slot_data["version"] = apworld_version
-        # print("Here's the seed!" + str(seed))
         slot_data["location_prices"] = self.location_prices
-        # print("Here's all the rules!")
-        # print(self.multiworld.rules)
-        # print(self.options.scenario.value)
-        # print("Here's the objectives!")
-        # print(objectives)
         if len(objectives["UniqueRides"][0]) != len(set(objectives["UniqueRides"][0])):
             logging.warning(f"Warning! Duplicate rides in Unique Rides! {objectives["UniqueRides"][0]}")
         if self.options.scenario.value in (Options.Scenario.jolly_jungle, 
@@ -827,5 +790,4 @@ class OpenRCT2World(World):
         if item in item_info["trap_items"]:
             classification = ItemClassification.trap
         # if classification == ItemClassification.useful:
-        #     print("This item is useful: " + item)
         return OpenRCT2Item(item, classification, self.item_name_to_id[item], self.player)
