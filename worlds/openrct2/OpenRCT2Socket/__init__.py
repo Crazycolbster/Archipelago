@@ -9,10 +9,10 @@ from select import select
 logger = logging.getLogger("Client")
 
 def logex(*args):
-    print(traceback.format_exc())
-    print(*sys.exc_info())
+    logger.error(traceback.format_exc())
+    logger.error(sys.exc_info())
     if args:
-        print(*args)
+        logger.error(" ".join(str(arg) for arg in args))
 
 class OpenRCT2Socket:
     listener:socket.socket = None
@@ -63,13 +63,12 @@ class OpenRCT2Socket:
         await asyncio.sleep(0.5)
         self.gamecons = self.gamecons[-10:]
         if not self.listener:
-            print('listening on port', self.gameport)
+            logger.info(f"listening on port {self.gameport}")
             reuse_port = None
             if sys.platform in ["linux", "linux2"]:
                 reuse_port = True
-            #print("Reuse Port:",reuse_port,sys.platform)
             self.listener = socket.create_server(("127.0.0.1",self.gameport), reuse_port=reuse_port)
-            print("connectgame got listener:", self.listener)
+            logger.debug(f"connectgame got listener: {self.listener}")
         try:
             #self.listener.settimeout(0.01)
             self.listener.setblocking(False)
@@ -78,7 +77,7 @@ class OpenRCT2Socket:
                 # maybe we should do a recv before disconnecting?
                 #self.disconnectgame()
                 self.gamecons.append(newgame)
-                print("Connected to game at", newgame, addr)
+                logger.info(f"Connected to game at {addr}")
                 if self.initial_connection:
                     logger.info("Connection to OpenRCT2 Established!")
                     self.initial_connection = False
@@ -93,10 +92,8 @@ class OpenRCT2Socket:
         # These exceptions are expected and not fatal. As such, we catch them and move on without
         # crashing the program. 
         except socket.timeout as e:
-            #print('error connecting to game', e)
             pass
         except BlockingIOError as e:
-            #print('error connecting to game', e)
             pass
         except Exception as e:
             self.listener.close()
@@ -106,16 +103,14 @@ class OpenRCT2Socket:
     
     def recv(self):
         packets = []
-        # print('Attempting to Receive', self.game, self)
         if not self.gamecons:
             return
         sock:socket
         for sock in select(self.gamecons, [], [], 1)[0]:
-            # print(repr(sock))
             try:
                 data = sock.recv(1000000)
                 if data:
-                    print('received', len(data), 'bytes:\n', data)
+                    logger.debug(f"received {len(data)} bytes:\n{data}")
                     new_packets = self._parseReceivedData(data)
                     if new_packets:
                         packets.extend(new_packets)
@@ -125,7 +120,7 @@ class OpenRCT2Socket:
             except BlockingIOError as e:
                 pass
             except ConnectionAbortedError as e:
-                print('closing')
+                logger.debug("closing")
                 self.gamecons.remove(sock)
             except Exception as e:
                 logex("Error in recv", e)
@@ -137,7 +132,6 @@ class OpenRCT2Socket:
     def _parseReceivedData(self, data:bytes):
         if not data:
             return []
-        #print('received', len(data), 'bytes:\n', data)
         packets = []
         for packet in data.split(b'\0'):
             packet = packet.decode('UTF-8')
@@ -151,22 +145,20 @@ class OpenRCT2Socket:
                         packets.append(json.loads(self.inbound_buffer))
                         self.inbound_buffer = ''
                     except Exception as e:
-                        print("partial packet received?")
-        print(packets)
+                        logger.debug("partial packet received?")
+        logger.debug(packets)
         return packets
 
     def _send(self, data):
         # time.sleep(0.3)
         try:
             if data:
-                #print("DATA")
                 sock:socket = None
                 if self.gamecons:
                     sock = self.gamecons[-1]
                 if sock:
-                    #print("SOCK")
                     sock.sendall(data)
-                    print('sent', len(data), 'bytes to', sock.getsockname(), '->', sock.getpeername(),':\n', data)
+                    logger.debug(f"sent {len(data)} bytes to {sock.getsockname()} -> {sock.getpeername()}:\n{data}")
                     data = None
         except socket.timeout as e:
             logex(e)
@@ -175,8 +167,8 @@ class OpenRCT2Socket:
         finally:
             if data:
                 self.outbound_packet_queue.append(data)
-                print("Unable to send. Appending packet to outbound queue")
-                print(self.outbound_packet_queue)
+                logger.warning("Unable to send. Appending packet to outbound queue")
+                logger.debug(self.outbound_packet_queue)
 
 
     def sendobj(self, obj):

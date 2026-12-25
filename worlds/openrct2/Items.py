@@ -135,7 +135,5 @@ def set_openRCT2_items(options: Options.openRCT2Options, random: Random) -> tupl
     starting_ride: str = candidate
     openRCT2_items.remove(candidate)
     
-    # print("Here's the starting ride!")
-    # print(starting_ride)
 
     return openRCT2_items, starting_ride
